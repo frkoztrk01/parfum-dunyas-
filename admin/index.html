@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Admin Panel - Parfüm Dünyası</title>
+    <link rel="icon" href="../img/favicon.png">
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <!-- Font Awesome CSS -->
+    <link rel="stylesheet" href="../css/all.css">
+    <!-- Chart.js CSS -->
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-cog"></i> Admin Panel</h3>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#" data-section="dashboard" class="active"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#" data-section="products"><i class="fas fa-box"></i> Ürünler</a></li>
+            <li><a href="#" data-section="announcements"><i class="fas fa-bullhorn"></i> Duyurular</a></li>
+            <li><a href="#" data-section="images"><i class="fas fa-images"></i> Görseller</a></li>
+            <li><a href="#" data-section="content"><i class="fas fa-file-alt"></i> İçerik Yönetimi</a></li>
+            <li><a href="#" data-section="analytics"><i class="fas fa-chart-line"></i> Analitik</a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="../index.html" class="btn btn-outline-light btn-sm"><i class="fas fa-home"></i> Ana Sayfaya Dön</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Header -->
+        <header class="admin-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <button class="btn btn-link" id="sidebarToggle"><i class="fas fa-bars"></i></button>
+                <h4 class="mb-0">Yönetim Paneli</h4>
+                <div class="user-info">
+                    <span><i class="fas fa-user-circle"></i> Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="container-fluid">
+                <h2 class="section-title">Dashboard</h2>
+                
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-primary">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalProducts">0</h3>
+                                <p>Toplam Ürün</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-success">
+                                <i class="fas fa-bullhorn"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalAnnouncements">0</h3>
+                                <p>Aktif Duyuru</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-warning">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalSales">0</h3>
+                                <p>Toplam Satış</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <div class="stat-icon bg-info">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalUsers">0</h3>
+                                <p>Toplam Kullanıcı</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h5>Satış Grafiği (Son 7 Gün)</h5>
+                            <canvas id="salesChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h5>Kategori Dağılımı</h5>
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Son Aktiviteler</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="activity-list" id="activityList">
+                                    <!-- Activities will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="content-section">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="section-title">Ürün Yönetimi</h2>
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#productModal" onclick="openProductModal()">
+                        <i class="fas fa-plus"></i> Yeni Ürün Ekle
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="productsTable">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Görsel</th>
+                                        <th>Ürün Adı</th>
+                                        <th>Kategori</th>
+                                        <th>Fiyat</th>
+                                        <th>Stok</th>
+                                        <th>Durum</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody">
+                                    <!-- Products will be loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Announcements Section -->
+        <section id="announcements" class="content-section">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="section-title">Duyuru Yönetimi</h2>
+                    <button class="btn btn-primary" data-toggle="modal" data-target="#announcementModal" onclick="openAnnouncementModal()">
+                        <i class="fas fa-plus"></i> Yeni Duyuru Ekle
+                    </button>
+                </div>
+
+                <!-- Static Announcements Data -->
+                <script type="application/json" id="announcementsData">
+                [
+                    {
+                        "id": 1,
+                        "title": "Yeni Koleksiyon Geldi!",
+                        "category": "kampanya",
+                        "date": "2025-01-15",
+                        "image": "../img/blog/blog_1.jpg",
+                        "description": "2025 yılının en özel parfüm koleksiyonu artık mağazalarımızda ve online satış sitemizde sizleri bekliyor.",
+                        "status": "active"
+                    },
+                    {
+                        "id": 2,
+                        "title": "%50 İndirim Fırsatı",
+                        "category": "indirim",
+                        "date": "2025-01-12",
+                        "image": "../img/blog/blog_2.jpg",
+                        "description": "Seçili parfümlerde %50'ye varan indirimler. Kaçırılmayacak fırsat!",
+                        "status": "active"
+                    },
+                    {
+                        "id": 3,
+                        "title": "Ücretsiz Kargo",
+                        "category": "kargo",
+                        "date": "2025-01-10",
+                        "image": "../img/blog/blog_3.jpg",
+                        "description": "200 TL ve üzeri alışverişlerde ücretsiz kargo avantajı sizleri bekliyor.",
+                        "status": "active"
+                    },
+                    {
+                        "id": 4,
+                        "title": "Hediye Paketi Kampanyası",
+                        "category": "hediye",
+                        "date": "2025-01-08",
+                        "image": "../img/blog/blog_4.jpg",
+                        "description": "Her alışverişinizde özel hediye paketi sizleri bekliyor.",
+                        "status": "active"
+                    },
+                    {
+                        "id": 5,
+                        "title": "Yeni Mağaza Açılışı",
+                        "category": "magaza",
+                        "date": "2025-01-05",
+                        "image": "../img/blog/blog_5.jpg",
+                        "description": "İstanbul'da yeni mağazamız açıldı! Açılış özel indirimleri için bizi ziyaret edin.",
+                        "status": "active"
+                    }
+                ]
+                </script>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover" id="announcementsTable">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Görsel</th>
+                                        <th>Başlık</th>
+                                        <th>Tarih</th>
+                                        <th>Kategori</th>
+                                        <th>Durum</th>
+                                        <th>İşlemler</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="announcementsTableBody">
+                                    <!-- Announcements will be loaded from JSON data -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Images Section -->
+        <section id="images" class="content-section">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="section-title">Görsel Yönetimi</h2>
+                    <button class="btn btn-primary" onclick="uploadImage()">
+                        <i class="fas fa-upload"></i> Görsel Yükle
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row" id="imagesGrid">
+                            <!-- Images will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Content Management Section -->
+        <section id="content" class="content-section">
+            <div class="container-fluid">
+                <h2 class="section-title mb-4">İçerik Yönetimi</h2>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Ana Sayfa Banner Metni</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Banner Başlık</label>
+                                    <input type="text" class="form-control" id="bannerTitle" value="Premium Parfüm Koleksiyonu">
+                                </div>
+                                <div class="form-group">
+                                    <label>Banner Açıklama</label>
+                                    <textarea class="form-control" id="bannerDescription" rows="3">Zengin ve sofistike notalarla unutulmaz bir izlenim bırakan parfümler.</textarea>
+                                </div>
+                                <button class="btn btn-primary" onclick="saveBannerContent()">Kaydet</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Footer İçeriği</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>Hakkımızda Metni</label>
+                                    <textarea class="form-control" id="footerAbout" rows="4">Parfüm Dünyası, 2010 yılından beri kaliteli ve özgün parfümleri müşterileriyle buluşturan, Türkiye'nin önde gelen parfüm mağazalarından biridir.</textarea>
+                                </div>
+                                <button class="btn btn-primary" onclick="saveFooterContent()">Kaydet</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="content-section">
+            <div class="container-fluid">
+                <h2 class="section-title mb-4">Analitik ve Raporlar</h2>
+
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="chart-card">
+                            <h5>Aylık Satış Trendi</h5>
+                            <canvas id="monthlySalesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h5>Ürün Performansı</h5>
+                            <canvas id="productPerformanceChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="chart-card">
+                            <h5>Kullanıcı İstatistikleri</h5>
+                            <canvas id="userStatsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Product Modal -->
+    <div class="modal fade" id="productModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productModalTitle">Yeni Ürün Ekle</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm">
+                        <input type="hidden" id="productId">
+                        <div class="form-group">
+                            <label>Ürün Adı</label>
+                            <input type="text" class="form-control" id="productName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Kategori</label>
+                            <select class="form-control" id="productCategory" required>
+                                <option value="erkek">Erkek Parfümleri</option>
+                                <option value="kadin">Kadın Parfümleri</option>
+                                <option value="unisex">Unisex Parfümler</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Fiyat (₺)</label>
+                            <input type="number" class="form-control" id="productPrice" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Stok Miktarı</label>
+                            <input type="number" class="form-control" id="productStock" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Görsel URL</label>
+                            <input type="text" class="form-control" id="productImage" placeholder="img/product/product_1.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label>Açıklama</label>
+                            <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Durum</label>
+                            <select class="form-control" id="productStatus">
+                                <option value="active">Aktif</option>
+                                <option value="inactive">Pasif</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" onclick="saveProduct()">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Announcement Modal -->
+    <div class="modal fade" id="announcementModal" tabindex="-1" role="dialog">
+        <div class="modal-dialog modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="announcementModalTitle">Yeni Duyuru Ekle</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="announcementForm" onsubmit="event.preventDefault(); saveAnnouncement(); return false;">
+                        <input type="hidden" id="announcementId">
+                        <div class="form-group">
+                            <label>Başlık <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="announcementTitle" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Kategori</label>
+                            <select class="form-control" id="announcementCategory">
+                                <option value="kampanya">Kampanya</option>
+                                <option value="indirim">İndirim</option>
+                                <option value="kargo">Kargo</option>
+                                <option value="hediye">Hediye</option>
+                                <option value="magaza">Mağaza</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Tarih <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="announcementDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Görsel URL</label>
+                            <input type="text" class="form-control" id="announcementImage" placeholder="../img/blog/blog_1.jpg">
+                            <small class="form-text text-muted">Örnek: ../img/blog/blog_1.jpg veya tam URL</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Açıklama <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="announcementDescription" rows="4" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Durum</label>
+                            <select class="form-control" id="announcementStatus">
+                                <option value="active">Aktif</option>
+                                <option value="inactive">Pasif</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">İptal</button>
+                    <button type="button" class="btn btn-primary" onclick="saveAnnouncement()">Kaydet</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="../js/jquery-1.12.1.min.js"></script>
+    <script src="../js/bootstrap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>
+
